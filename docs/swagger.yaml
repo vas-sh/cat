@@ -1,0 +1,414 @@
+definitions:
+  cathandlers.salaryBody:
+    properties:
+      salary:
+        type: number
+    type: object
+  missionhandlers.notesUpdate:
+    properties:
+      notes:
+        type: string
+    type: object
+  models.Cat:
+    properties:
+      breed:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      salary:
+        type: number
+      yearsOfExperience:
+        type: integer
+    type: object
+  models.Mission:
+    properties:
+      cat:
+        $ref: '#/definitions/models.Cat'
+      completed:
+        type: boolean
+      id:
+        type: integer
+      targets:
+        items:
+          $ref: '#/definitions/models.Target'
+        type: array
+    type: object
+  models.Target:
+    properties:
+      completed:
+        type: boolean
+      country:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      notes:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /cat:
+    get:
+      description: Get all cats
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Cat'
+            type: array
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: List cats
+      tags:
+      - cats
+    post:
+      consumes:
+      - application/json
+      description: Create a new cat record
+      parameters:
+      - description: Cat data
+        in: body
+        name: cat
+        required: true
+        schema:
+          $ref: '#/definitions/models.Cat'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Cat'
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Create a cat
+      tags:
+      - cats
+  /cat/{id}:
+    delete:
+      description: Delete a cat by ID
+      parameters:
+      - description: Cat ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Remove cat
+      tags:
+      - cats
+    get:
+      description: Get a single cat by its ID
+      parameters:
+      - description: Cat ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Cat'
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Get cat by ID
+      tags:
+      - cats
+    patch:
+      consumes:
+      - application/json
+      description: Update the salary field of a cat
+      parameters:
+      - description: Cat ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Salary update
+        in: body
+        name: salary
+        required: true
+        schema:
+          $ref: '#/definitions/cathandlers.salaryBody'
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Update cat salary
+      tags:
+      - cats
+  /mission:
+    get:
+      description: Get all missions
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Mission'
+            type: array
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: List missions
+      tags:
+      - missions
+    post:
+      consumes:
+      - application/json
+      description: Create a new mission
+      parameters:
+      - description: Mission data
+        in: body
+        name: mission
+        required: true
+        schema:
+          $ref: '#/definitions/models.Mission'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Mission'
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Create mission
+      tags:
+      - missions
+  /mission/{id}:
+    delete:
+      description: Remove a mission by ID
+      parameters:
+      - description: Mission ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Delete mission
+      tags:
+      - missions
+    get:
+      description: Get a mission by its ID
+      parameters:
+      - description: Mission ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Mission'
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Get mission by ID
+      tags:
+      - missions
+  /mission/{id}/cat:
+    patch:
+      consumes:
+      - application/json
+      description: Set cat for mission
+      parameters:
+      - description: Mission ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Cat data
+        in: body
+        name: cat
+        required: true
+        schema:
+          $ref: '#/definitions/models.Cat'
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Set cat
+      tags:
+      - missions
+  /mission/{id}/target:
+    post:
+      consumes:
+      - application/json
+      description: Add a new target to mission
+      parameters:
+      - description: Mission ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Target data
+        in: body
+        name: target
+        required: true
+        schema:
+          $ref: '#/definitions/models.Target'
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Add target
+      tags:
+      - missions
+  /mission/complete/{id}:
+    patch:
+      consumes:
+      - application/json
+      description: Marks mission as completed by ID
+      parameters:
+      - description: Mission ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Complete mission
+      tags:
+      - missions
+  /mission/target/{id}:
+    delete:
+      description: Remove a target from mission by target ID
+      parameters:
+      - description: Target ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Delete target
+      tags:
+      - missions
+  /mission/target/complete/{id}:
+    patch:
+      consumes:
+      - application/json
+      description: Marks target as completed by ID
+      parameters:
+      - description: Target ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Complete target
+      tags:
+      - missions
+  /mission/target/notes/{id}:
+    patch:
+      consumes:
+      - application/json
+      description: Update notes for a target by ID
+      parameters:
+      - description: Target ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Notes update
+        in: body
+        name: notes
+        required: true
+        schema:
+          $ref: '#/definitions/missionhandlers.notesUpdate'
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad request
+          schema:
+            type: string
+      summary: Update notes
+      tags:
+      - missions
+swagger: "2.0"

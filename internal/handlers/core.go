@@ -29,7 +29,11 @@ func logMiddleware(logger *slog.Logger) gin.HandlerFunc {
 
 		var reqBody []byte
 		if c.Request.Body != nil {
-			reqBody, _ = io.ReadAll(c.Request.Body)
+			var err error
+			reqBody, err = io.ReadAll(c.Request.Body)
+			if err != nil {
+				logger.Error("cannot read body" + err.Error())
+			}
 		}
 		c.Request.Body = io.NopCloser(bytes.NewBuffer(reqBody))
 
@@ -38,7 +42,7 @@ func logMiddleware(logger *slog.Logger) gin.HandlerFunc {
 
 		c.Next()
 
-		logger.Info("HTTP request",
+		logger.Debug("HTTP request",
 			slog.String("method", c.Request.Method),
 			slog.String("path", c.Request.URL.Path),
 			slog.Int("status", c.Writer.Status()),
